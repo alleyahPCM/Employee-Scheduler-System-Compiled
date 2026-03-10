@@ -1,0 +1,172 @@
+@font-face {
+  font-family: 'DS-Digital';
+  src: url('../../assets/digib.ttf');
+}
+
+html {width:100%; height:100%; margin:0 padding:0; }
+
+body{
+	color: #fff;
+	background-image: url('../../assets/bg.png') !important;
+	font-family: 'Roboto', sans-serif;
+	background-repeat:no-repeat;
+	background-size:cover;
+	
+}
+
+.centered {
+	display: flex;	
+	align-items: center;
+	justify-content: center;
+}
+
+.clock {
+  text-align: center;
+  border-style: solid;
+  border-color: #fff;
+  padding: 70px 0 0 0;
+  font-size: 150px;
+  line-height: 65%;
+  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5));
+  font-family: 'DS-Digital', sans-serif;
+  font-weight: 550;
+  width: 100%;
+  height: 60%;
+  color: #fff;
+}
+
+.clockLabel {
+	font-size: 50px;
+}
+
+.buttons {
+	margin-top: 50px;
+	width: 100%;
+	   display: flex;
+    align-items: center;
+	justify-content: center;
+}
+
+.disabled {
+  user-select: none;
+  -webkit-user-select: none; /*Safari*/
+  -moz-user-select: none; /*Firefox*/
+}
+
+form {
+  border-style: solid;
+  border-color: #fff;
+  width: 550px;
+  margin: 50px auto;
+  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5));
+  padding: 35px 25px;
+  text-align: center;
+  box-shadow: 0px 5px 5px -0px rgba(0, 0, 0, 0.3);
+  border-radius: 5%;
+}
+
+input[type="text"] {
+  padding: 0 40px;
+  border-radius: 5px;
+  width: 450px;
+  margin: auto;
+  border: 1px solid rgb(228, 220, 220);
+  outline: none;
+  font-size: 60px;
+  color: transparent;
+  text-shadow: 0 0 0 rgb(71, 71, 71);
+  text-align: center;
+  background: #fff;
+}
+
+input:focus {
+  outline: none;
+}
+
+.pinButton {
+  border-style: solid;
+  border-color: #fff;
+  background: none;
+  font-size: 2.5em;
+  border-radius: 5%;
+  height: 70px;
+  font-weight: 550;
+  width: 100px;
+  color: #fff;
+  text-shadow: 0 0 0 rgb(102, 101, 101);
+  margin: 7px 20px;
+}
+
+.clear,
+.enter {
+  font-size: 1.35em !important;
+  padding: 25px;
+}
+
+.pinButton:hover {
+  box-shadow: #506ce8 0 0 1px 1px;
+}
+.pinButton:active {
+  background: #fff;
+  color: #000;
+}
+
+.clear:hover {
+  box-shadow: #ff3c41 0 0 1px 1px;
+}
+
+.clear:active {
+  background: #ff3c41;
+  color: #fff;
+}
+
+.enter:hover {
+  box-shadow: #47cf73 0 0 1px 1px;
+}
+
+.enter:active {
+  background: #47cf73;
+  color: #fff;
+}
+
+.row{
+    display: flex;
+    align-items: center;
+	justify-content: center;
+	margin: 0;
+	height: 100vh;
+
+}
+
+#clockin {
+	visibility: hidden;
+}
+
+.btn-sq-lg {
+  width: 400px !important;
+  height: 160px !important;
+}
+
+.fa {
+	margin-top: 12px;
+}
+
+#banner {
+	width: 100%;
+	margin-top: 60px;
+	margin-bottom: 30px;
+}
+
+#message {
+	color: black;
+}
+	
+.alert {
+  box-shadow: 1px 1px 4px rgba(0, 0, 0, .2);
+  display: none;
+  position: fixed;
+  margin-left: 38%;
+  width: 25%;
+  border-radius: 0%;
+  font-size: 20px;
+}

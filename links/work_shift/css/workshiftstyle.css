@@ -1,0 +1,40 @@
+
+.employee{
+    display:grid;
+    grid-template-columns: 20% 30% 15% 15% 20%;
+    background-color: #89c9fe;
+    justify-content: center;
+    align-items: center;
+    margin: 5px;
+}
+
+.lbls{
+    
+    display:grid;
+    grid-template-columns: 20% 30% 15% 15% 20%;
+    text-transform: uppercase;
+    text-align: center;
+}
+.field{
+    margin: 5px;
+}
+.cnt{
+
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+.contents{
+    position: relative;
+    width: 60%;
+    background-color: rgba(216, 216, 216 , 0.5);
+    padding: 10px;
+    left: 5%;
+    top: -5%;
+}
+.edt{
+    background-color: #151019 !important;
+}

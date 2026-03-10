@@ -1,0 +1,39 @@
+
+.editlbl{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+}
+.weekfield{
+    display: grid;
+    grid-template-columns: auto auto auto ;
+}
+.check{
+    width: 20px;
+    height: 20px;
+}
+.formcontainer form{
+    margin: 10px;
+    width: 500px;
+    background-color: cadetblue;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.wf{
+    margin: 5px;
+}
+
+.timecont{
+    display: grid;
+	margin-top: 20px;
+    
+}
+.btn{
+    justify-content: center;
+}
+.timefield{
+    display: grid;
+    grid-template-columns: 40% auto;
+}
