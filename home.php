@@ -5,7 +5,11 @@ $day7 = $day1;
 $day7 = strtotime("+6 days", strtotime($day7));
 $day7 = date("Y/m/d", $day7);
 ?>
-<h1>Welcome <?php echo $_SESSION['user_fname'].' '.$_SESSION['user_lname']?>!</h1>
+<h1>Welcome <?php echo $_SESSION['user_fname'].' ';
+				if ($_SESSION['user_mname'] != NULL) {
+                    echo $_SESSION['user_mname'].'. ';
+                }
+				echo $_SESSION['user_lname'];?>!</h1>
 <hr>
 <div class="row">
     <div class="col-lg-12">
@@ -63,7 +67,7 @@ $day7 = date("Y/m/d", $day7);
 					}
 					echo '<script>';
 					$arr_size = 0;
-					$selectSQL = "SELECT * FROM `shift` WHERE `employee_id` = ".$id;
+					$selectSQL = "SELECT s.* FROM shift s, assigned_shift a WHERE a.employee_id = ".$id." AND s.shift_id = a.shift_id";
 					$stmt = $conn->query($selectSQL);
 					while($row = $stmt->fetch_assoc()) {
 						$lines_arr = explode(",",$row['working_days']);
@@ -105,15 +109,20 @@ $day7 = date("Y/m/d", $day7);
 				<tbody>
 					<?php 
 						$i = 0;
-						$qry = 'SELECT ar.*, x.countt, e.employee_id, e.fname, e.lname FROM absence_request ar, employees e, (select count(*) as countt FROM absence_request WHERE request_status = "Pending") as x WHERE ar.request_status = "Pending" AND ar.employee_id = e.employee_id LIMIT 7';
+						$qry = 'SELECT ar.*, x.countt, e.employee_id, e.fname, e.mname, e.lname FROM absence_request ar, employees e, (select count(*) as countt FROM absence_request WHERE request_status = "Pending") as x WHERE ar.request_status = "Pending" AND ar.employee_id = e.employee_id LIMIT 7';
 						$result = mysqli_query($conn, $qry);
 						if (mysqli_num_rows($result) > 0) {
 							while($row = mysqli_fetch_assoc($result)) {
 								$field6name = $row["reason"];
+								$mname = substr($row["mname"],0,1);
 								echo '<input type="hidden" id="'.$row['request_id'].'-reason" value="' . $field6name . '">';
 								echo "<tr style='font-size: 18px;'>";
 									echo "<td>".$row['employee_id']."</td>";
-									echo "<td>".$row['fname']." ".$row['lname']."</td>";
+									echo "<td>".$row['fname']." ";
+									if ($mname != NULL) {
+										echo $mname.". ";
+									}
+									echo $row['lname']."</td>";
 									echo "<td>".$row['leave_type']."</td>";
 									echo "<td>".date('m/d/Y', strtotime($row['date_start']))."</td>";
 									echo "<td>".date('m/d/Y', strtotime($row['date_end']))."</td>";

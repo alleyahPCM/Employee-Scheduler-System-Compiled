@@ -59,11 +59,13 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
 					<tr>
 						<th>#</th>
 						<th>First Name</th>
+                        <th>Middle Name</th>
 						<th>Last Name</th>
+                        <th>Email</th>
 						<th>Work Year</th>
 						<th>Allowed Leaves</th>
-						<th>Unannounced Leaves</th>
 						<th>Position</th>
+                        <th>Department</th>
 						<th>Actions</th>
 					</tr>
 				</thead>
@@ -77,15 +79,17 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
                             while($row = mysqli_fetch_assoc($result)) {
                                 $employee_id = $row['employee_id'];
                                 $fname = $row['fname'];
+                                $mname = $row['mname'];
                                 $lname = $row['lname'];
+                                $email = $row['email'];
                                 $work_year = $row['work_year'];
                                 $allowed_leaves = $row['allowed_leaves'];
-                                $unannounced_leaves = $row['unannounced_leaves'];
                                 $position = $row['position'];
+                                $department = $row['department'];
                                 $authority = $row['authority'];
                                 
-                                echo "<tr><td>" . $employee_id . "</td><td>" . $fname . "</td><td>" . $lname . "</td><td>" . $work_year . "</td><td>" . $allowed_leaves . "</td><td>" . $unannounced_leaves . "</td><td>" . $position . "<td><center>
-                                    <a onclick='openEditEmployee(".$employee_id.", \"".$fname."\", \"".$lname."\", \"".$work_year."\", \"".$allowed_leaves."\", \"".$unannounced_leaves."\", \"".$position."\", \"".$authority."\")'><button class='action-btn edit-btn'>Edit</button></a> 
+                                echo "<tr><td>" . $employee_id . "</td><td>" . $fname . "</td><td>" . $mname . "</td><td>" . $lname . "</td><td>" . $email . "</td><td>" . $work_year . "</td><td>" . $allowed_leaves . "</td><td>" . $position . "</td><td>" . $department . "<td><center>
+                                    <a onclick='openEditEmployee(".$employee_id.", \"".$fname."\", \"".$mname."\", \"".$lname."\", \"".$email."\", \"".$work_year."\", \"".$allowed_leaves."\", \"".$position."\", \"".$department."\", \"".$authority."\")'><button class='action-btn edit-btn'>Edit</button></a> 
                                     <a onclick='disableEmployee(".$employee_id.")'><button class='action-btn delete-btn'>Disable</button></a>
                                     </center>
                                     </td>
@@ -134,8 +138,16 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
                         <input required type="text" class="form-control" id="first_name" name="first_name" maxlength="50"/>
                     </div>
                     <div class="form-group">
+                        <label>Middle Name</label>
+                        <input type="text" class="form-control" id="middle_name" name="middle_name" maxlength="50"/>
+                    </div>
+                    <div class="form-group">
                         <label>Last Name</label>
                         <input required type="text" class="form-control" id="last_name" name="last_name" maxlength="50"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input required type="email" class="form-control" id="email" name="email" maxlength="50"/>
                     </div>
                     <div class="form-group">
                         <label>Password</label>
@@ -148,14 +160,14 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
                     <div class="form-group">
                         <label>Allowed Leaves</label>
                         <input required type="number" class="form-control" id="allowed_leaves" name="allowed_leaves" maxlength="50"/>
-                    </div>      
-                    <div class="form-group">
-                        <label>Unannounced Leaves</label>
-                        <input type="number" class="form-control" id="unannounced_leaves" name="unannounced_leaves" maxlength="50"/>
-                    </div> 
+                    </div>       
                     <div class="form-group">
                         <label>Position</label>
                         <input required type="text" class="form-control" id="position" name="position" maxlength="50"/>
+                    </div>  
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input required type="text" class="form-control" id="department" name="department" maxlength="50"/>
                     </div>  
                     <div class="form-group">
                         <label>Authority</label>
@@ -191,13 +203,17 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
                         <input required type="text" class="form-control" id="first_name_edit" name="first_name_edit" maxlength="50"/>
                     </div>
                     <div class="form-group">
-                        <label>Last Name</label>
-                        <input required type="text" class="form-control" id="last_name_edit" name="last_name_edit" maxlength="50"/>
+                        <label>Middle Name</label>
+                        <input type="text" class="form-control" id="middle_name_edit" name="middle_name_edit" maxlength="50"/>
                     </div>
                     <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" class="form-control" id="password_edit" name="password_edit" maxlength="50"/>
-                    </div>     
+                        <label>Email</label>
+                        <input required type="email" class="form-control" id="email_edit" name="email_edit" maxlength="50"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input required type="text" class="form-control" id="last_name_edit" name="last_name_edit" maxlength="50"/>
+                    </div>    
                     <div class="form-group">
                         <label>Work Year</label>
                         <input required type="number" class="form-control" id="work_year_edit" name="work_year_edit" maxlength="50"/>
@@ -205,14 +221,14 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
                     <div class="form-group">
                         <label>Allowed Leaves</label>
                         <input required type="number" class="form-control" id="allowed_leaves_edit" name="allowed_leaves_edit" maxlength="50"/>
-                    </div>      
-                    <div class="form-group">
-                        <label>Unannounced Leaves</label>
-                        <input type="number" class="form-control" id="unannounced_leaves_edit" name="unannounced_leaves_edit" maxlength="50"/>
-                    </div>    
+                    </div>       
                     <div class="form-group">
                        <label>Position</label>
                         <input required type="text" class="form-control" id="position_edit" name="position_edit" maxlength="50"/>
+                    </div> 
+                    <div class="form-group">
+                       <label>Department</label>
+                        <input required type="text" class="form-control" id="department_edit" name="department_edit" maxlength="50"/>
                     </div> 
                     <div class="form-group">
                         <label>Authority</label>
@@ -256,15 +272,17 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
         };
     }
 
-    function openEditEmployee(id, fname, lname, work_year, allowed_leaves, unannounced_leaves, position, authority){
+    function openEditEmployee(id, fname, mname, lname, email, work_year, allowed_leaves, position, department, authority){
         employeeID = id;
         $("#editEmployeeModal").modal('show');
         document.getElementById("first_name_edit").value = fname;
+        document.getElementById("middle_name_edit").value = mname;
         document.getElementById("last_name_edit").value = lname;
+        document.getElementById("email_edit").value = email;
         document.getElementById("work_year_edit").value = work_year;
         document.getElementById("allowed_leaves_edit").value = allowed_leaves;
-        document.getElementById("unannounced_leaves_edit").value = unannounced_leaves;
         document.getElementById("position_edit").value = position;
+        document.getElementById("department_edit").value = department;
         document.getElementById("authority_edit").value = authority;
     }
 

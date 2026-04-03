@@ -32,6 +32,7 @@
                 //we get all data from session
                 $_SESSION['employee_id'] = $obj->employee_id;
                 $_SESSION['user_fname'] = $obj->fname;
+                $_SESSION['user_mname'] = substr($obj->mname,0,1);
                 $_SESSION['user_lname'] = $obj->lname;
 				$_SESSION['auth'] = $obj->authority;
 				$_SESSION['timestamp'] = time();

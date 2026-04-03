@@ -32,6 +32,7 @@
                 <div class="form-group">
                     <label>PASSWORD</label>
                     <input type="password" class="form-control" name="password" id="password" placeholder="Password" required>
+                    <a onclick="forgotPassword(event)">Forgot Password?</a>
                 </div>
                 <div class="form-group form-group-btn">
                     <input type="submit" name="btnsignin" class="btn btn-primary btn-lg"/>
@@ -60,6 +61,34 @@
 				}
             };
             e.preventDefault();
+        }
+
+
+        function forgotPassword(e) {
+            var employee_id = document.getElementById('employee_id').value;
+            console.log(employee_id);
+            if (employee_id != "") {
+                var url = "inc/functions/send_email.php";
+                var urlData = url+"?employee_id="+employee_id;
+                xhttp.open("POST", urlData, true);
+                xhttp.send();
+                xhttp.onreadystatechange = function(){
+                    if(this.readyState == 4 && this.status == 200){
+                        var res = JSON.parse(this.responseText);
+                        document.getElementById("message").innerHTML = "";
+                        if(res["status"] == 200){
+                            alert('Recovery Email Sent!');
+                        } else {
+                            $("#message").append('<p class="text-warning">'+res["message"]+'</p>');
+                        }
+                    }
+                };
+                e.preventDefault();
+
+            } else {
+                document.getElementById("message").innerHTML = "";
+                $("#message").append('<p class="text-warning">Employee ID Required! Please Input your Employee ID before Clicking on "Forgot Password"</p>');
+            }
         }
     </script>
 </body>

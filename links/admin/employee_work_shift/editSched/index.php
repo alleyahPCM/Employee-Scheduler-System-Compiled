@@ -2,7 +2,7 @@
 session_start();
 require_once ('../../../../dbconfig.php');
 $stmt = "SELECT em.fname , em.lname ,em.employee_id,sh.working_days , sh.time_start , sh.time_end,sh.shift_id 
-         FROM employees em ,shift sh WHERE em.employee_id =".$_GET['emID']." AND "."sh.shift_id = ".$_GET['shID'];
+         FROM employees em ,shift sh WHERE sh.shift_id = ".$_GET['shID'];
 
 $query = mysqli_query($conn , $stmt);
 
@@ -12,8 +12,6 @@ $fetch = mysqli_fetch_assoc($query);
 $workingdays = explode(',',$fetch['working_days']);
 
 // var_dump( $workingdays);
-
-$employee_id = $_GET['emID'];
 $shift_id = $_GET['shID'];
 
 
@@ -29,8 +27,6 @@ $shift_id = $_GET['shID'];
             <div class="formContainer">
                 <form id="form1">
                     <div class="formfield">
-                        <label for="employee">Employee: </label>
-                        <input type="text" name="employee" id="employee" disabled value="<?php echo $fetch['fname'].' '.$fetch['lname']?>">
                         <div class="daycontainer">
                             <label for="working_day">Day : </label>
                             <div class="weekfield">
@@ -64,7 +60,6 @@ $shift_id = $_GET['shID'];
                                 <input type="time" name="time_end" id="time_end" value="<?php echo $fetch['time_end'] ?>">
                             </div>
 								<input type="hidden" name="shift_id" id="shift_id" value="<?php echo $shift_id; ?>">
-								<input type="hidden" name="employee_id" id="employee_id" value="<?php echo $employee_id; ?>">
                         </div>
                     </div>
                 </form>
@@ -87,10 +82,9 @@ $shift_id = $_GET['shID'];
 					xhttp.onreadystatechange = function(){
 						if(this.readyState == 4 && this.status == 200){
 							var res = JSON.parse(this.responseText);
+							alert(res["message"]);
 							if(res["status"] == 200){
 								location.reload();
-							} else {
-								alert(res["message"]);
 							}
 						}
 					};

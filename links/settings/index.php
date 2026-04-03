@@ -44,6 +44,10 @@ input, label {
 					<input type="text" name="firstname" id="firstname" class="form-control" value="<?php echo $row['fname'];?>" disabled>
 				</div>
 				<div class="fgroup">
+					<label for="firstname">Middle Name</label>
+					<input type="text" name="firstname" id="firstname" class="form-control" value="<?php echo $row['mname'];?>" disabled>
+				</div>
+				<div class="fgroup">
 					<label for="lastname">Last Name</label>
 					<input type="text" name="lastname" id="lastname" class="form-control" value="<?php echo $row['lname'];?>" disabled>
 				</div>
@@ -60,21 +64,28 @@ input, label {
 					<input type="text" name="position" id="position" class="form-control" value="<?php echo $row['position'];?>" disabled>
 				</div>
 				<div class="fgroup">
+					<label for="authority">Department</label>
+					<input type="text" name="authority" id="authority" class="form-control" value="<?php echo $row['department'];?>" disabled>
+				</div>
+				<div class="fgroup">
 					<label for="authority">Authority</label>
 					<input type="text" name="authority" id="authority" class="form-control" value="<?php echo $row['authority'];?>" disabled>
 				</div>
 				<hr>
 				<form id="changePass">	
 					<div class="fgroup">
+						<label for="email">Email</label>
+						<input type="email" name="email" id="email" class="form-control" value="<?php echo $row['email'];?>" required>
+						<br>
 						<label >Change Password <small><i>Leave this blank if you dont want to change the password.</i></small></label>
 						<label for="old_pass">Current Password</label>
-						<input type="password" name="old_pass" id="old_pass" class="form-control" autocomplete="off" required>
+						<input type="password" name="old_pass" id="old_pass" class="form-control" autocomplete="off">
 						<br>
 						<label for="new_pass">New Password</label>
-						<input type="password" name="new_pass" id="new_pass" class="form-control" autocomplete="off" required>
+						<input type="password" name="new_pass" id="new_pass" class="form-control" autocomplete="off">
 						<br>
 						<label for="confirm_pass">Confirm Password</label>
-						<input type="password" name="confirm_pass" id="confirm_pass" class="form-control" autocomplete="off" required>
+						<input type="password" name="confirm_pass" id="confirm_pass" class="form-control" autocomplete="off">
 					</div>
 				</form>
 				</div>
@@ -102,9 +113,12 @@ input, label {
         xhttp.send();
         xhttp.onreadystatechange = function(){
           if(this.readyState == 4 && this.status == 200){
-			  var res = JSON.parse(this.responseText);
-			  alert(res["message"]);
-			  $("#changePass")[0].reset();
+			var res = JSON.parse(this.responseText);
+			alert(res["message"]);
+			if(res["status"] == 200){
+				location.reload();
+            }
+			$("#changePass")[0].reset(); 
           }
         };
     }

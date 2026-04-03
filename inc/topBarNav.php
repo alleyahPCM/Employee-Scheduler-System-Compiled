@@ -32,7 +32,11 @@
             <div class="btn-group nav-link">
                   <button type="button" class="btn btn-rounded badge badge-light dropdown-toggle dropdown-icon" data-toggle="dropdown">
                     <span><img src="assets/1.png" class="img-circle elevation-2 user-img"></span>
-                    <span class="ml-3"> <?php echo $_SESSION['user_fname'].' '.$_SESSION['user_lname']?></span>
+                    <span class="ml-3"> <?php echo $_SESSION['user_fname'].' ';
+                    if ($_SESSION['user_mname'] != NULL) {
+                      echo $_SESSION['user_mname'].'. ';
+                    }
+                    echo $_SESSION['user_lname'];?></span>
                     <span class="sr-only">Toggle Dropdown</span>
                   </button>
                   <div class="dropdown-menu" role="menu">

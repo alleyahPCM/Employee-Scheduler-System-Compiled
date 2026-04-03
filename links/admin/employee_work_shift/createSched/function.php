@@ -11,32 +11,28 @@
 		$work = implode(',', $_GET['working_day']);
 		$time_start = $_GET['time_start'];
 		$time_end = $_GET['time_end'];
+		$employee_id = $_GET['employee_id'];
 		$conflict = 0;
 
-		$stmt = "INSERT INTO `shift` (`employee_id`, `working_days`, `time_start`, `time_end`) VALUES (".$_GET['employedID'].",'".$work."','".$time_start."','".$time_end."')";
+		$stmt = "INSERT INTO `shift` (`working_days`, `time_start`, `time_end`, `created_by`) VALUES ('".$work."','".$time_start."','".$time_end."', '".$employee_id."')";
 
-		$stmtchk = "SELECT sh.employee_id ,sh.working_days FROM shift sh WHERE sh.employee_id = ".$_GET['employedID'];
+		$stmtchk = "SELECT COUNT(sh.shift_id) AS count FROM shift sh WHERE sh.working_days = '".$work."' AND sh.time_start = '". date('H:i:s', strtotime($_GET['time_start']))."' AND sh.time_end ='".date('H:i:s', strtotime($_GET['time_end']))."'";
 
 		$query = mysqli_query($conn, $stmtchk);
 
 		while($fetch = mysqli_fetch_assoc($query)){
-			foreach(explode(',',$work) as $ws){
-				foreach(explode(',',$fetch['working_days']) as $workdb){
-					if(strcmp($ws , $workdb) == 0){
-						$conflict = 1;
-						break;
-					}
-				}
-			}
+				$conflict = $fetch['count'];
+
 		}
 
-		if($conflict){
+		if($conflict != 0){
 			$status = 400;
-			$retVal = "Conflicting Schedule Detected!";
+			$retVal = "Schedule Already Exists!";
 		}
 		else{
 			if(mysqli_query($conn , $stmt)){
 				$status = 200;
+				$retVal = "Shift Created Successfully!";
 			}
 			else{
 				$status = 400;

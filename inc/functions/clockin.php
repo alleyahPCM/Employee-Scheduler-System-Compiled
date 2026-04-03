@@ -12,7 +12,7 @@
 	$shift_id = -1;
 	$shft_stat = '';
 	
-	$selectSQL = "SELECT * FROM `shift` WHERE `employee_id` = ".$employee_id;
+	$selectSQL = "SELECT s.* FROM shift s, assigned_shift a WHERE a.employee_id = ".$employee_id." AND s.shift_id = a.shift_id";
 	$stmt = $conn->query($selectSQL);
 	while($row = $stmt->fetch_assoc()) {
 		$lines_arr = explode(",",$row['working_days']);

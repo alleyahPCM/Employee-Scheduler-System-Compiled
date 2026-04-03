@@ -1,26 +1,41 @@
 <?php
 include '../../../dbconfig.php';
+    $retVal = "Delete failed.";
+    $status = 400;
 
 
+$deleteAssignstmt = "DELETE FROM assigned_shift WHERE shift_id = ".$_GET['shID'];
+$stmt = $conn->prepare($deleteAssignstmt);
+$stmt->execute();
+$stmt->close();
 
-$deleteHistorystmt = "DELETE FROM edited_shift 
-               WHERE shift_id = ".$_GET['shID'].
-               " AND employee_id = ".$_GET["emID"];
+
+$deleteHistorystmt = "DELETE FROM edited_shift WHERE shift_id = ".$_GET['shID'];
 
 $deleteShift =  "DELETE FROM shift WHERE shift_id = ".$_GET['shID'];
 
-
 if(mysqli_query($conn , $deleteHistorystmt)){
     if(mysqli_query($conn,$deleteShift)){
-        header("Location: ../../../index.php?page=links/admin/employee_work_shift");
+        $status = 200;
+		$retVal = "Delete Successful!";
     }
     else{
-        echo "failed to delete Shift";
-        ?> <a href="../../../index.php?page=links/admin/employee_work_shift">return</a> <?php
+		$status = 400;
+		$retVal = "Error: Failed to Delete";
     }
 }
 else{
-    echo "failed to delete History of the Shift";
-    ?> <a href="../../../index.php?page=links/admin/employee_work_shift">return</a> <?php
+	$status = 400;
+	$retVal = "Error: Failed to Delete";
 }
+
+    $myObj = array(
+        'status' => $status,
+        'message' => $retVal
+    );
+
+    $myJSON = json_encode($myObj, JSON_FORCE_OBJECT);
+    echo $myJSON;
+
+?>
 

@@ -25,7 +25,7 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Admin') {
 				</thead>
 				<tbody>
 				    <?php
-						$sql = ("SELECT s.* FROM `shift` s WHERE s.employee_id = ".$_SESSION['employee_id']);
+						$sql = "SELECT s.*, a.* FROM shift s, assigned_shift a WHERE a.shift_id = s.shift_id AND a.employee_id = ".$_SESSION['employee_id'];
 						$result = mysqli_query($conn, $sql);
 						
 						if (mysqli_num_rows($result) > 0) {
@@ -61,6 +61,7 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Admin') {
                         <th>Date Start</th>
                         <th>Date end</th>
                         <th>Reason</th>
+						<th>Reviewed By</th>
 						<th>Status</th>
                     </tr>
                 </thead>
@@ -76,6 +77,13 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Admin') {
 								$field5name = $row["date_end"];
 								$field6name = $row["reason"];
 								$field7name = $row["request_status"];
+								if ($row['reviewed_by'] != NULL) {
+								$sql2 = "SELECT * FROM employees WHERE employee_id = ".$row['reviewed_by'];
+								$result2 = mysqli_query($conn, $sql2);
+								if (mysqli_num_rows($result2) > 0) {
+									while($row2 = mysqli_fetch_assoc($result2)) {$field8name = ($row2['mname'] != NULL) ? $row2['fname'].' '.substr($row2["mname"],0,1).'. '.$row2['lname'] : $row2['fname'].' '.$row2['lname'];}
+								}
+								} else {$field8name = "----";}
 								echo '
 									<input type="hidden" id="'.$row['request_id'].'-reason" value="' . $field6name . '">
 									<tr>
@@ -83,7 +91,8 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Admin') {
 									<td>' . $field3name . '</td> 
 									<td>' . date('m/d/Y', strtotime($field4name)) . '</td> 
 									<td>' . date('m/d/Y', strtotime($field5name)) . '</td> 
-									<td><div class="reason-container">' . substr($field6name, 0, 20) . '<a onclick="expandReason('.$row['request_id'].')"><button class="view-btn">View</button></a></div></td>';
+									<td><div class="reason-container">' . substr($field6name, 0, 20) . '<a onclick="expandReason('.$row['request_id'].')"><button class="view-btn">View</button></a></div></td>
+									<td>' . $field8name . '</td> ';
 						
 								if ($field7name == 'Denied') {
 									echo '<td style="background: rgb(217, 83, 79, 0.7); color: black;">' . $field7name . '</td>';
@@ -136,28 +145,32 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Admin') {
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Employee ID</th>
                     <th>Edit Day</th>
                     <th>Edited Time Start</th>
                     <th>Edited Time End</th>
                     <th>Date Modified</th>
+					<th>Edited By</th>
                 </tr>
             </thead>
             <tbody>
 			<?php
-						$sql = ("SELECT * FROM `edited_shift` WHERE employee_id = ".$_SESSION['employee_id']);
+						$sql = "SELECT et.* FROM edited_shift et";
 						$result = mysqli_query($conn, $sql);
 						
 						if (mysqli_num_rows($result) > 0) {
 							$i = 1;
 							while($row = mysqli_fetch_assoc($result)) {
-								$employee_id = $row['employee_id'];
 								$eday = $row['edit_day'];
 								$times = $row['edit_time_start'];
 								$timee = $row['edit_time_end'];
 								$dm = $row['date_modified'];
+								$sql2 = "SELECT * FROM employees WHERE employee_id = ".$row['edited_by'];
+								$result2 = mysqli_query($conn, $sql2);
+								if (mysqli_num_rows($result2) > 0) {
+									while($row2 = mysqli_fetch_assoc($result2)) {$editedby = ($row2['mname'] != NULL) ? $row2['fname'].' '.substr($row2["mname"],0,1).'. '.$row2['lname'] : $row2['fname'].' '.$row2['lname'];}
+								}
 								
-								echo "<tr><td>" . $i . "</td><td>" . $employee_id . "</td><td>" . $eday . "</td><td>" . date('g:i A', strtotime($times)) . "</td><td>". date('g:i A', strtotime($timee)) . "</td><td>" . $dm . "</td>
+								echo "<tr><td>" . $i . "</td><td>" . $eday . "</td><td>" . date('g:i A', strtotime($times)) . "</td><td>". date('g:i A', strtotime($timee)) . "</td><td>" . date('m/d/Y g:i A', strtotime($dm)) . "</td><td>".$editedby."</td>
 								</tr>";	
 								$i++;
 							}

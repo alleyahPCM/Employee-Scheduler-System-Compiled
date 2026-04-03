@@ -231,6 +231,7 @@ a.card.product-item:hover .product-cover {
     height: 30px;
     border: none;
     border-radius: 7px;
+    margin-bottom: 2px;
 }
 
 .create-btn {

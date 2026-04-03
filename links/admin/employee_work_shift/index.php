@@ -3,32 +3,6 @@
         echo '<script type="text/javascript">window.location.replace("?page=404.html");</script>';
         exit();
     }
-
-    $mainurl = '?page=links/admin/employee_work_shift';
-    $search = '';
-
-    if (!isset ($_GET['entry'])) {
-        $results_per_page = 15; 
-        $url = $mainurl;
-    } else {
-        $results_per_page = $_GET['entry'];
-        $url = ''.$mainurl.'&entry='.$results_per_page.'';
-    }
-
-    if (!isset ($_GET['search'])) {
-        $query = "SELECT s.*, e.* FROM `shift` s, employees e WHERE s.employee_id = e.employee_id";  
-    } else {
-        $search = $_GET['search'];
-        $url = ''.$url.'&search='.$search.'';
-        $query = "SELECT s.*, e.* FROM `shift` s, employees e WHERE (e.fname LIKE '".$search."%' OR e.lname LIKE '".$search."%' OR s.employee_id LIKE '".$search."%') AND s.employee_id = e.employee_id"; 
-    }
-
-    $result = mysqli_query($conn, $query);  
-    $number_of_result = mysqli_num_rows($result);  
-    $number_of_page = ceil ($number_of_result / $results_per_page);  
-
-    $pg = (!isset ($_GET['pg']) ) ? 1 : $_GET['pg'];  
-    $page_first_result = ($pg-1) * $results_per_page;  
 ?>
 
 <div class="card card-outline rounded-0 card-navy">
@@ -41,75 +15,40 @@
 	</div>
 	<div class="card-body">
         <div class="container-fluid">
-		<div class='w-100'>
-            <span>Show</span>
-            <?php
-                echo "<input type='number' id='entry' value='".$results_per_page."' onchange='entryLimit()' style='width: 30px;'>";
-            ?>
-            <span>entries</span>
-
-            <span style='float: right;'>
-			<?php
-                echo  "<input type='text' id='search' placeholder='Search...' value='".$search."'>";
-			?>
-			<input type='button' value='Search' onclick='searchEmployee()' class='btn-primary search'>
-			<a href='?page=links/admin/employee_work_shift'><input type='button' value='Reset' class='btn-primary search'></a>
-			</span>
-        </div>
-		<br>
-        <table class="table table-striped table-bordered" id="list">
+        <table class="table table-striped table-bordered" id="table" data-toggle="table" data-search="true">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Employee ID</th>
-                    <th>Name</th>
                     <th>Working Days</th>
                     <th>Time Start</th>
                     <th>Time End</th>
-                    <th>Actions</th>
+					<th>Assigned Employees</th>
+                    <th>Created By</th>
+					<th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <?php
-                    $sql = (!isset ($_GET['search'])) ? "SELECT s.*, e.* FROM `shift` s, employees e WHERE s.employee_id = e.employee_id LIMIT ".$page_first_result.", ".$results_per_page."" : "SELECT s.*, e.* FROM `shift` s, employees e WHERE (e.fname LIKE '".$search."%' OR e.lname LIKE '".$search."%' OR s.employee_id LIKE '".$search."%') AND s.employee_id = e.employee_id LIMIT ".$page_first_result.", ".$results_per_page."";
+                    $sql = "SELECT s.*, e.fname, e.mname, e.lname FROM `shift` s, `employees` e WHERE s.created_by = e.employee_id";
                     $result = mysqli_query($conn, $sql);
                     $i = 1;
                     if (mysqli_num_rows($result) > 0) {
                         while($row = mysqli_fetch_assoc($result)) {
+                            $name = ($row['mname'] != NULL) ? $row['fname']." ".substr($row['mname'],0,1).". ".$row['lname'] : $row['fname']." ".$row['lname'];
                             $id = $row['shift_id'];
-                            $employee_id = $row['employee_id'];
-                            $name = $row['fname'].' '.$row['lname'];
                             $working_days = $row['working_days'];
                             $times = $row['time_start'];
                             $timee = $row['time_end'];
                             
-                            echo "<tr><td id = '".$id."'>" . $i . "</td><td>" . $employee_id . "</td><td>" . $name . "</td><td>" . $working_days . "</td><td>" . date('g:i A',strtotime($times)) . "</td><td>". date('g:i A',strtotime($timee)) . "</td><td><center>
-                            <a href='javascript:modal(event, ".$row['employee_id'].", ".$row['shift_id'].")'><button class='action-btn edit-btn'>Edit</button></a> 
-                            <a onclick='deleteShift(\"".$employee_id."\", \"".$row['shift_id']."\")'><button class='action-btn delete-btn'>Delete</button></a>
+                            echo "<tr><td id = '".$id."'>" . $i . "</td><td data-field='day'>" . $working_days . "</td><td>" . date('g:i A',strtotime($times)) . "</td><td>". date('g:i A',strtotime($timee)) . "</td><td><center><a href='javascript:aE(event, ".$id.")' class='btn btn-secondary'>View</button></a></center></td><td>". $name . "</td><td><center>
+                            <a href='./?page=links/admin/employee_work_shift/assignEmployee&shift_id=".$id."'><button class='action-btn btn-primary'>Assign</button></a> 
+							<a href='javascript:modal(event, ".$id.")'><button class='action-btn edit-btn'>Edit</button></a> 
+                            <a onclick='deleteShift(".$id.")'><button class='action-btn delete-btn'>Delete</button></a>
                             </center>
                             </td>
                             </tr>";	
 							$i++;
-                        }
-
-                        echo "</table></div><div class='results-navi-container'>
-                                <span>Showing page ".$pg." of ".$number_of_page." (".$number_of_result." results)</span>
-                                <span style='float: right; margin-right: 10px;'>";
-
-                        if ($pg > 1) {
-                            $temp = $pg - 1;
-                            echo "<a href = '". $url ."&pg=". $temp ."'><button class='page-navi'>prev</button></a>";
-                        }
-                        
-                        if ($pg < $number_of_page) {
-                            $temp = $pg + 1;
-                            echo "<a href = '". $url ."&pg=". $temp ."'><button class='page-navi'>next</button></a>";
-                        }
-
-                        echo "</span></div>";
-                        
-                    } else {
-                        echo "<tr><td colspan='8' align='center'>No employees found!</td></tr>";
+                        }   
                     }
                 ?>
             </tbody>
@@ -122,37 +61,37 @@
     <div class="modal-dialog" role="document" style="max-width: 1000px;">
         <div class="modal-content" style="padding: 10px">
             <div class="modal-header">
-                <h5 class="modal-title" id="createEmployeeModalLabel"><i class='fa fa-eye'></i> View Edit History</h5>
+                <h5 class="modal-title" id="createEmployeeModalLabel"><i class='fa fa-eye'></i> Edit History</h5>
                 <button type="button" class="close" data-dismiss="modal">
                 <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-           <table class="table table-striped table-bordered" id="list">
+           <table class="table table-striped table-bordered" id="list" data-toggle="table" data-search="true">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Employee ID</th>
                     <th>Edit Day</th>
                     <th>Edited Time Start</th>
                     <th>Edited Time End</th>
                     <th>Date Modified</th>
+					<th>Edited By</th>
                 </tr>
             </thead>
             <tbody>
 			<?php
-						$sql = ("SELECT * FROM `edited_shift`");
+						$sql = ("SELECT es. *, e.fname, e.mname, e.lname FROM edited_shift es, employees e WHERE e.employee_id = es.edited_by");
 						$result = mysqli_query($conn, $sql);
 						
 						if (mysqli_num_rows($result) > 0) {
 							$i = 1;
 							while($row = mysqli_fetch_assoc($result)) {
-								$employee_id = $row['employee_id'];
+								$editedby = ($row['mname'] != NULL) ? $row['fname'].' '.substr($row['mname'],0,1).'. '.$row['lname'] : $row['fname'].' '.$row['lname'];
 								$eday = $row['edit_day'];
 								$times = $row['edit_time_start'];
 								$timee = $row['edit_time_end'];
 								$dm = $row['date_modified'];
 								
-								echo "<tr><td>" . $i . "</td><td>" . $employee_id . "</td><td>" . $eday . "</td><td>" . date('g:i A', strtotime($times)) . "</td><td>". date('g:i A', strtotime($timee)) . "</td><td>" . $dm . "</td>
+								echo "<tr><td>" . $i . "</td><td>" . $eday . "</td><td>" . date('g:i A', strtotime($times)) . "</td><td>". date('g:i A', strtotime($timee)) . "</td><td>" . $dm . "</td><td>" . $editedby . "</td>
 								</tr>";	
 								$i++;
 							}
@@ -171,38 +110,37 @@
 	function vH(e) {
 		$("#createEmployeeModal").modal('show');
 	}
+	
+	function aE(e, shID) {
+		uni_modal("<i class='fa fa-tasks'></i> Assigned Employees", "links/admin/employee_work_shift/assignEmployee/viewAssigned.php?shift_id="+shID);
+	}
+
 
 	function cM(e) {
-		confirm_modal("<i class='fa fa-edit'></i> Create Shift", "links/admin/employee_work_shift/createSched/index.php");
+        admin = <?php echo "'?employee_id=".$_SESSION['employee_id']."'"; ?>;
+		confirm_modal("<i class='fa fa-edit'></i> Create Shift", "links/admin/employee_work_shift/createSched/index.php"+admin);
 	}
 
-    function modal(e, eid, sid){
-		confirm_modal("<i class='fa fa-edit'></i> Edit Shift", "links/admin/employee_work_shift/editSched/index.php?emID="+eid+"&shID="+sid);
+    function modal(e, sid){
+		confirm_modal("<i class='fa fa-edit'></i> Edit Shift", "links/admin/employee_work_shift/editSched/index.php?shID="+sid);
 	}
 	
-	function deleteShift(eid, sid) {
-		if (confirm("Are you sure you want to delete this Shift?") == true) {
-			window.location.replace('./links/admin/employee_work_shift/deletefunc.php?emID='+eid+'&shID='+sid);
-		}
-	}
-
-    function searchEmployee() {
-        var data = document.getElementById("search").value;
-        var url = <?php echo (!isset ($_GET['entry'])) ? (json_encode($mainurl)) : "'".$mainurl."&entry=".$results_per_page."'"; ?>;
-        (data != '') ? window.location.replace(url+"&search="+data) : window.location.replace(url);
-    }
-
-    function entryLimit() {
-        var data = document.getElementById("entry").value;
-        var url = <?php echo (!isset ($_GET['search'])) ? (json_encode($mainurl)) : "'".$mainurl."&search=".$search."'"; ?>;
-
-        if (data != '' && data > 0) {
-			<?php if (!isset ($_GET['search'])) {
-                    echo 'window.location.replace(url+"&entry="+data+"&search=");';
-                } else {
-                    echo 'window.location.replace(url+"&entry="+data);';
+    function deleteShift(sid){		
+        if (confirm("Are you sure you want to delete this shift?") == true) {
+            var urlData = "links/admin/employee_work_shift/deletefunc.php?shID="+sid;
+            xhttp.open("POST", urlData, true);
+            xhttp.send();
+            xhttp.onreadystatechange = function(){
+            if(this.readyState == 4 && this.status == 200){
+                if (this.responseText != "") {
+                    var res = JSON.parse(this.responseText);
+                    alert(res["message"]);
+                    if(res["status"] == 200){
+                        location.reload();
+                    }
                 }
-			?>
+            }
+            };
         }
     }
 </script>

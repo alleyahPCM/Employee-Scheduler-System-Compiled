@@ -34,8 +34,7 @@
 	}
 
     if($isValid){
-		if ($employee_id != '0') {
-			$stmt = $conn->prepare("SELECT fname,lname,employee_id FROM employees WHERE employee_id = ?");
+			$stmt = $conn->prepare("SELECT fname,lname,employee_id FROM employees WHERE employee_id = ? AND authority != 1 AND authority != 3");
 			$stmt->bind_param("s", $employee_id);
 			$stmt->execute();
 			$result = $stmt->get_result();
@@ -47,9 +46,6 @@
 			}else{
 				$retVal = "Account does not exist.";
 			}
-		} else {
-			$retVal = "Account does not exist.";
-		}
     }
 
     $myObj = array(

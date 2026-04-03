@@ -60,8 +60,7 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
 			<table class="table table-striped table-bordered" id="list">
 				<thead>
                     <tr>
-                        <th>First Name</th>
-                        <th>Last Name</th>
+                        <th>Name</th>
                         <th>Leave type</th>
                         <th>Date Start</th>
                         <th>Date end</th>
@@ -78,6 +77,7 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
 					if (mysqli_num_rows($result) > 0) {
                         while ($row = $result->fetch_assoc()) {
                             $field1name = $row["fname"];
+                            $mname = substr($row["mname"],0,1);
                             $field2name = $row["lname"];
                             $field3name = $row["leave_type"];
                             $field4name = $row["date_start"];
@@ -86,8 +86,11 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
                             echo '
                                 <input type="hidden" id="'.$row['request_id'].'-reason" value="' . $field6name . '">
                                 <tr id="'.$row['request_id'].'">
-                                    <td>' . $field1name . '</td> 
-                                    <td>' . $field2name . '</td> 
+                                    <td>' . $field1name . ' ';
+                                    if ($mname != NULL) {
+                                        echo $mname.'. ';
+                                    }
+                                    echo $field2name . '</td> 
                                     <td>' . $field3name . '</td> 
                                     <td>' . date('m/d/Y', strtotime($field4name)) . '</td> 
                                     <td>' . date('m/d/Y', strtotime($field5name)) . '</td> 
@@ -160,7 +163,6 @@ if(!isset($_SESSION['employee_id']) || $_SESSION['auth'] === 'Employee') {
 		var date_end = $("#date_end").val();
 		var reason = $("#reason").val();
 		uni_modal("<i class='fa fa-info-circle'></i> Status", "links/admin/pending_absent_request/Process.php?stat=" + stat + "&id="+id);
-		document.getElementById(id).remove();
 		e.preventDefault;
 	}
 	
